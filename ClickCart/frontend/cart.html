@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClickCart Shopping Cart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; }
+        .card-shadow { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); }
+        .primary-button { background-color: #f7931e; } /* Matching the 'Proceed to Checkout' button orange */
+        .primary-button:hover { background-color: #e5820a; }
+        .secondary-button { border: 1px solid #d1d5db; color: #4b5563; }
+        .secondary-button:hover { background-color: #f3f4f6; } /* Added hover state for secondary button */
+        .rating-star { color: #f59e0b; }
+        .search-shadow { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+        .summary-card { background-color: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+        .cart-item-card { background-color: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); }
+        .product-card { background-color: white; border-radius: 12px; padding: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05); transition: transform 0.2s; cursor: pointer;}
+        .product-card:hover { transform: translateY(-3px); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); }
+        /* Quantity control button style */
+        .quantity-btn {
+            background-color: #f3f4f6;
+            color: #4b5563;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.15s;
+        }
+        .quantity-btn:hover { background-color: #e5e7eb; }
+        /* Loading spinner animation */
+        .spinner { border-top-color: #f7931e; animation: spin 1s ease-in-out infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header / Navigation Bar (Matches Reference Image) -->
+    <header class="sticky top-0 bg-white shadow-md z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <!-- LOGO - Matches Reference Image -->
+                <a href="#" onclick="switchView('browse', 'Home')" class="text-3xl font-extrabold text-gray-800 flex items-center">
+                    <svg class="w-8 h-8 mr-2 text-red-600" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 3 13.047 3 14.331V15c0 1.1.9 2 2 2h2a2 2 0 002-2v-1.26a1 1 0 00-1-1H7.414l-1.553-1.553A1.003 1.003 0 015 10.331V8h1.243a.998.998 0 00.796-.549l1.621-3.242a.998.998 0 00-.796-1.459H3zM16 1a1 1 0 00-1 1v2a1 1 0 001 1h.243a.998.998 0 00.796-.549l1.621-3.242a.998.998 0 00-.796-1.459H16zM15 15a2 2 0 11-4 0 2 2 0 014 0zM7 17a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    ClickCart
+                </a>
+                <!-- Search Bar -->
+                <div class="relative hidden md:block w-96">
+                    <input type="text" placeholder="Search for products..."
+                           class="w-full pl-4 pr-10 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 search-shadow"
+                           aria-label="Search products">
+                    <button class="absolute right-0 top-0 mt-2 mr-3 text-gray-500 hover:text-red-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Icons -->
+            <div class="flex items-center space-x-4">
+                <div class="text-xs text-gray-500 hidden sm:block">Hello, User</div>
+                <button class="p-2 text-gray-600 hover:text-gray-800 rounded-full hover:bg-gray-100 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                </button>
+                <button onclick="switchView('cart')" class="relative p-2 text-gray-600 hover:text-gray-800 rounded-full hover:bg-gray-100 transition">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span id="cartCountBadge" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-500 rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+        <!-- Category Navigation -->
+        <div id="category-nav" class="flex max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3 space-x-4 sm:space-x-8 text-sm font-semibold text-gray-600 overflow-x-auto whitespace-nowrap">
+            <!-- These links use switchView and load the products -->
+            <a href="#" onclick="switchView('browse', 'Men')" class="hover:text-red-500 transition duration-150 py-1 px-2 rounded-lg" data-category="Men">Men</a>
+            <a href="#" onclick="switchView('browse', 'Women')" class="hover:text-red-500 transition duration-150 py-1 px-2 rounded-lg" data-category="Women">Women</a>
+            <a href="#" onclick="switchView('browse', 'Kids')" class="hover:text-red-500 transition duration-150 py-1 px-2 rounded-lg" data-category="Kids">Kids</a>
+            <a href="#" onclick="switchView('browse', 'Beauty')" class="hover:text-red-500 transition duration-150 py-1 px-2 rounded-lg" data-category="Beauty">Beauty</a>
+            <a href="#" onclick="switchView('browse', 'Accessories')" class="hover:text-red-500 transition duration-150 py-1 px-2 rounded-lg" data-category="Accessories">Accessories</a>
+        </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- ============================================== -->
+        <!-- VIEW 1: PRODUCT BROWSE PAGE (Hidden by Default) -->
+        <!-- ============================================== -->
+        <section id="browseView" class="hidden">
+            <h1 class="text-3xl font-extrabold text-gray-900 mb-6" id="browseTitle">Browse Products</h1>
+            
+            <div id="browseContainer" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6">
+                <!-- Products will be dynamically loaded here by renderProducts() -->
+            </div>
+        </section>
+
+
+        <!-- ============================================== -->
+        <!-- VIEW 2: SHOPPING CART PAGE (Matches Reference Image) -->
+        <!-- ============================================== -->
+        <div id="cartView" class="hidden lg:grid lg:grid-cols-12 lg:gap-8">
+            
+            <!-- Left Column: Cart Items List -->
+            <section class="lg:col-span-7 mb-8 lg:mb-0">
+                <h1 class="text-3xl font-extrabold text-gray-900 mb-6">
+                    Your Cart (<span id="itemCount">0</span> items)
+                </h1>
+
+                <!-- Loading Indicator -->
+                <div id="loading" class="text-center py-12 hidden">
+                    <div class="w-8 h-8 border-4 border-gray-200 rounded-full spinner mx-auto mb-3"></div>
+                    <p class="text-gray-500">Loading your cart...</p>
+                </div>
+
+                <!-- Cart Items Container -->
+                <div id="cartItemsContainer" class="space-y-4">
+                    <!-- Cart items will be rendered here -->
+                </div>
+
+                <p id="emptyMessage" class="text-center bg-white p-12 rounded-xl card-shadow text-gray-500 hidden">
+                    Your shopping cart is currently empty.
+                </p>
+                
+                <div class="mt-8 text-center">
+                    <button onclick="document.getElementById('addModal').classList.remove('hidden')"
+                            class="px-6 py-3 text-white font-semibold rounded-lg primary-button transition duration-150 shadow-md">
+                        Add New Item Manually
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Column: Order Summary (Matches Reference Image) -->
+            <aside class="lg:col-span-5 space-y-6">
+                <div id="orderSummaryCard" class="summary-card sticky top-24">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Order Summary</h3>
+                    
+                    <div class="space-y-4 text-sm">
+                        <!-- Subtotal -->
+                        <div class="flex justify-between items-center py-2 border-b">
+                            <span class="text-gray-600">Subtotal (<span id="summaryItemCount">0</span> Items):</span>
+                            <span id="subtotalDisplay" class="font-bold text-lg text-gray-900">₹0.00</span>
+                        </div>
+                        
+                        <!-- Mock Rating/Review -->
+                        <div class="flex justify-between items-center py-2 border-b cursor-pointer hover:bg-gray-50 -mx-3 px-3 rounded-lg">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-gray-600">Avg. Rating:</span>
+                                <div class="rating-star">★★★★☆</div>
+                            </div>
+                            <span class="text-gray-500">&gt;</span>
+                        </div>
+
+                        <!-- Discounts -->
+                        <div class="flex justify-between items-center py-2 border-b cursor-pointer hover:bg-gray-50 -mx-3 px-3 rounded-lg">
+                            <span class="text-gray-600">Discounts:</span>
+                            <span id="discountDisplay" class="font-bold text-green-600">-₹2,000</span>
+                        </div>
+                        
+                        <!-- Estimated Shipping -->
+                        <div class="flex justify-between items-center py-2 border-b cursor-pointer hover:bg-gray-50 -mx-3 px-3 rounded-lg">
+                            <span class="text-gray-600">Estimated Shipping:</span>
+                            <span class="text-gray-500 font-semibold">FREE</span>
+                        </div>
+
+                        <!-- Total -->
+                        <div class="flex justify-between items-center pt-4">
+                            <span class="text-xl font-extrabold text-gray-900">Total</span>
+                            <span id="totalDisplay" class="text-2xl font-extrabold text-gray-900">₹0.00</span>
+                        </div>
+                    </div>
+                    
+                    <!-- CTAs -->
+                    <div class="mt-8 space-y-3">
+                        <button class="w-full py-3 text-white font-bold rounded-lg primary-button shadow-lg transition duration-150 hover:shadow-xl">
+                            Proceed to Checkout
+                        </button>
+                        <!-- 'Continue Shopping' links to the browse view -->
+                        <button onclick="switchView('browse', 'Home')" class="w-full py-3 secondary-button font-semibold rounded-lg transition duration-150">
+                            Continue Shopping
+                        </button>
+                    </div>
+                </div>
+
+                <!-- User ID Display -->
+                <div class="summary-card text-center">
+                    <p class="text-xs text-gray-500">Your Session ID</p>
+                    <p id="user-id-display" class="text-sm font-mono bg-gray-100 p-2 rounded-lg break-all"></p>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Bottom Section: You may also like -->
+        <section id="recommendedSection" class="mt-12 bg-white p-6 rounded-xl card-shadow hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">You may also like</h2>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
+                <!-- Mock Recommended Items -->
+                <div class="text-center p-2 border border-gray-100 rounded-xl">
+                    <img src="https://placehold.co/100x100/f3f4f6/374151?text=Rec+1" alt="Recommended Item 1" class="w-full h-auto rounded-md mb-2">
+                    <p class="text-sm font-semibold truncate">Black Jacket</p>
+                    <p class="text-base font-bold text-gray-800">₹1,999</p>
+                </div>
+                <div class="text-center p-2 border border-gray-100 rounded-xl">
+                    <img src="https://placehold.co/100x100/f3f4f6/374151?text=Rec+2" alt="Recommended Item 2" class="w-full h-auto rounded-md mb-2">
+                    <p class="text-sm font-semibold truncate">Running Shoes</p>
+                    <p class="text-base font-bold text-gray-800">₹2,500</p>
+                </div>
+                <div class="text-center p-2 border border-gray-100 rounded-xl hidden sm:block">
+                    <img src="https://placehold.co/100x100/f3f4f6/374151?text=Rec+3" alt="Recommended Item 3" class="w-full h-auto rounded-md mb-2">
+                    <p class="text-sm font-semibold truncate">Denim Jeans</p>
+                    <p class="text-base font-bold text-gray-800">₹799</p>
+                </div>
+                <div class="text-center p-2 border border-gray-100 rounded-xl hidden sm:block">
+                    <img src="https://placehold.co/100x100/f3f4f6/374151?text=Rec+4" alt="Recommended Item 4" class="w-full h-auto rounded-md mb-2">
+                    <p class="text-sm font-semibold truncate">Travel Bag</p>
+                    <p class="text-base font-bold text-gray-800">₹1,500</p>
+                </div>
+                <div class="text-center p-2 border border-gray-100 rounded-xl hidden lg:block">
+                    <img src="https://placehold.co/100x100/f3f4f6/374151?text=Rec+5" alt="Recommended Item 5" class="w-full h-auto rounded-md mb-2">
+                    <p class="text-sm font-semibold truncate">Sun Glasses</p>
+                    <p class="base font-bold text-gray-800">₹500</p>
+                </div>
+                <div class="text-center p-2 border border-gray-100 rounded-xl hidden lg:block">
+                    <img src="https://placehold.co/100x100/f3f4f6/374151?text=Rec+6" alt="Recommended Item 6" class="w-full h-auto rounded-md mb-2">
+                    <p class="text-sm font-semibold truncate">Leather Watch</p>
+                    <p class="text-base font-bold text-gray-800">₹2,100</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Custom Modal for Adding Items (Manual Cart Addition) -->
+    <div id="addModal" class="fixed inset-0 bg-gray-900 bg-opacity-60 hidden items-center justify-center p-4 z-50 transition-opacity duration-300">
+        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-lg w-full transform scale-100 transition-all duration-300">
+            <h3 class="text-xl font-bold text-gray-900 mb-5">Add New Cart Item</h3>
+            <form id="addItemForm">
+                <div class="space-y-4">
+                    <div>
+                        <label for="modalItemName" class="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
+                        <input type="text" id="modalItemName" required placeholder="e.g., Tailored Black Jacket"
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                    </div>
+                    <div class="flex space-x-4">
+                        <div class="w-1/2">
+                            <label for="modalItemPrice" class="block text-sm font-medium text-gray-700 mb-1">Price (₹)</label>
+                            <input type="number" step="1" id="modalItemPrice" required placeholder="7999"
+                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                        </div>
+                        <div class="w-1/2">
+                            <label for="modalItemQuantity" class="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                            <input type="number" id="modalItemQuantity" min="1" required value="1"
+                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="modalItemImage" class="block text-sm font-medium text-gray-700 mb-1">Image URL (Optional)</label>
+                        <input type="url" id="modalItemImage" placeholder="https://..."
+                               class="w-full p-3 border border-gray-300 rounded-lg focus:ring-red-500 focus:border-red-500">
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" onclick="document.getElementById('addModal').classList.add('hidden')"
+                            class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition duration-150">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="px-5 py-2 text-white font-semibold rounded-lg primary-button transition duration-150">
+                        Add to Cart
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Custom Modal for Notifications (Used for error/success messages) -->
+    <div id="modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-xl shadow-2xl max-w-sm w-full transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
+            <h3 class="text-lg font-bold text-gray-900 mb-3" id="modalTitle"></h3>
+            <p class="text-gray-600 mb-4" id="modalText"></p>
+            <div class="flex justify-end">
+                <button onclick="hideModal()" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-150">Close</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script type="module">
+        // Firebase Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, getDocs, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global Firebase variables provided by the environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : { /* mock config for local testing */ };
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app, db, auth, currentUserId = null;
+        let currentView = 'browse'; // Start on the browse page
+
+        // --- Mock Product Data ---
+        const PRODUCTS = {
+            Men: [
+                { name: "Tailored Blazer", price: 8999, imageUrl: "https://placehold.co/200x250/374151/f3f4f6?text=Men+Blazer", rating: 5, brand: "Premium Line" },
+                { name: "Slim Fit Jeans", price: 2499, imageUrl: "https://placehold.co/200x250/1f2937/d1d5db?text=Men+Jeans", rating: 4, brand: "Denim Co." },
+                { name: "Leather Loafers", price: 4999, imageUrl: "https://placehold.co/200x250/4b5563/e5e7eb?text=Men+Shoes", rating: 4, brand: "Footwear King" },
+                { name: "Graphic T-Shirt", price: 999, imageUrl: "https://placehold.co/200x250/9ca3af/ffffff?text=Men+Tee", rating: 5, brand: "Street Wear" },
+            ],
+            Women: [
+                { name: "Floral Summer Dress", price: 3499, imageUrl: "https://placehold.co/200x250/fca5a5/ffffff?text=Women+Dress", rating: 5, brand: "Boho Chic" },
+                { name: "High-Waist Trousers", price: 2999, imageUrl: "https://placehold.co/200x250/be185d/fce7f3?text=Women+Pants", rating: 4, brand: "Executive Wear" },
+                { name: "Block Heels", price: 4199, imageUrl: "https://placehold.co/200x250/ec4899/fbcfe8?text=Women+Heels", rating: 4, brand: "Glamour" },
+                { name: "Knitted Cardigan", price: 1999, imageUrl: "https://placehold.co/200x250/db2777/f9a8d4?text=Women+Knit", rating: 5, brand: "Cozy" },
+            ],
+            Kids: [
+                { name: "Dinosaur Backpack", price: 1299, imageUrl: "https://placehold.co/200x250/10b981/ccfbf1?text=Kids+Bag", rating: 5, brand: "Playtime" },
+                { name: "LED Sneakers", price: 2899, imageUrl: "https://placehold.co/200x250/3b82f6/bfdbfe?text=Kids+Shoes", rating: 4, brand: "Future Fun" },
+            ],
+            Beauty: [
+                { name: "Hydrating Face Serum", price: 1850, imageUrl: "https://placehold.co/200x250/f87171/fee2e2?text=Beauty+Serum", rating: 5, brand: "Skincare Pro" },
+                { name: "Matte Lipstick Set", price: 1199, imageUrl: "https://placehold.co/200x250/a855f7/f3e8ff?text=Beauty+Lip", rating: 4, brand: "Vibrant Color" },
+                { name: "Fragrance Mist", price: 2200, imageUrl: "https://placehold.co/200x250/c084fc/f8e9ff?text=Beauty+Mist", rating: 5, brand: "Scented" },
+            ],
+            Accessories: [
+                { name: "Premium Leather Wallet", price: 3999, imageUrl: "https://placehold.co/200x250/71717a/d4d4d8?text=Accessory+Wallet", rating: 4, brand: "Executive Gear" },
+                { name: "Smart Watch", price: 12999, imageUrl: "https://placehold.co/200x250/94a3b8/e2e8f0?text=Accessory+Watch", rating: 5, brand: "Tech Wear" },
+                { name: "Aviator Sunglasses", price: 1599, imageUrl: "https://placehold.co/200x250/1e293b/94a3b8?text=Accessory+Shades", rating: 4, brand: "Eye Gear" },
+            ]
+        };
+        // --- End Mock Product Data ---
+
+
+        // UI Element References - Cart
+        const cartView = document.getElementById('cartView');
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const loadingElement = document.getElementById('loading');
+        const emptyMessage = document.getElementById('emptyMessage');
+        const itemCountDisplay = document.getElementById('itemCount');
+        const cartCountBadge = document.getElementById('cartCountBadge');
+        const userIdDisplay = document.getElementById('user-id-display');
+        const addItemForm = document.getElementById('addItemForm');
+        
+        // UI Element References - Browse
+        const browseView = document.getElementById('browseView');
+        const browseContainer = document.getElementById('browseContainer');
+        const browseTitle = document.getElementById('browseTitle');
+        const recommendedSection = document.getElementById('recommendedSection');
+        const categoryNav = document.getElementById('category-nav');
+
+
+        // Order Summary Element References
+        const summaryItemCountDisplay = document.getElementById('summaryItemCount');
+        const subtotalDisplay = document.getElementById('subtotalDisplay');
+        const discountDisplay = document.getElementById('discountDisplay');
+        const totalDisplay = document.getElementById('totalDisplay');
+        
+        // Custom Modal Functions
+        const modal = document.getElementById('modal');
+        const modalContent = document.getElementById('modalContent');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalText = document.getElementById('modalText');
+
+        function showModal(title, message, isConfirmation = false, confirmAction = null) {
+            modalTitle.textContent = title;
+            modalText.textContent = message;
+
+            const footer = modalContent.querySelector('div.flex.justify-end');
+            if (!footer) return;
+
+            footer.innerHTML = isConfirmation && confirmAction 
+                ? `
+                    <button onclick="${confirmAction}; hideModal();" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-150 mr-2">Yes, Remove</button>
+                    <button onclick="hideModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition duration-150">Cancel</button>
+                `
+                : `<button onclick="hideModal()" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition duration-150">Close</button>`;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                modalContent.classList.remove('opacity-0', 'scale-95');
+                modalContent.classList.add('opacity-100', 'scale-100');
+            }, 10);
+        }
+
+        window.hideModal = function() {
+            modalContent.classList.remove('opacity-100', 'scale-100');
+            modalContent.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 300);
+        }
+
+        /**
+         * Utility for Exponential Backoff
+         */
+        async function runWithBackoff(callback, retries = 5, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    return await callback();
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, i)));
+                }
+            }
+        }
+
+
+        /**
+         * Firebase Initialization and Authentication
+         */
+        async function initFirebase() {
+            try {
+                if (app) return; 
+                setLogLevel('Debug'); // Enable Firestore logging
+
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                loadingElement.classList.remove('hidden');
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUserId = user.uid;
+                        userIdDisplay.textContent = `${currentUserId.substring(0, 8)}...`;
+                        console.log("Firebase Auth Ready. User ID:", currentUserId);
+                        startCartListener();
+                        // Initial view switch after auth is ready
+                        switchView(currentView, currentView === 'browse' ? 'Women' : null); // Default to Women's category on load if starting on browse
+                    } else {
+                        if (initialAuthToken) {
+                            await signInWithCustomToken(auth, initialAuthToken);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error("Firebase initialization failed:", error);
+                loadingElement.innerHTML = '<p class="text-red-500">Error loading application. Check console for details.</p>';
+            }
+        }
+
+        /**
+         * View Switching Logic
+         * category argument is used only when viewName is 'browse'
+         */
+        window.switchView = function(viewName, category = 'Home') {
+            currentView = viewName;
+            cartView.classList.add('hidden');
+            browseView.classList.add('hidden');
+            recommendedSection.classList.add('hidden');
+
+            if (viewName === 'cart') {
+                cartView.classList.remove('hidden');
+            } else if (viewName === 'browse') {
+                browseView.classList.remove('hidden');
+                recommendedSection.classList.remove('hidden');
+                renderProducts(category);
+            }
+            
+            // Update active link in category nav
+            categoryNav.querySelectorAll('a').forEach(link => {
+                link.classList.remove('bg-gray-200', 'text-red-500');
+                if (link.dataset.category === category) {
+                    link.classList.add('bg-gray-200', 'text-red-500');
+                }
+            });
+            
+            // If we are switching back to browse from cart, ensure a default category is selected/rendered
+            if (viewName === 'browse' && category === 'Home') {
+                 // Rerender products for a default category (e.g., Women)
+                 renderProducts('Women');
+                 // Highlight the default category
+                 categoryNav.querySelector('[data-category="Women"]').classList.add('bg-gray-200', 'text-red-500');
+            }
+        }
+        
+        /**
+         * Product Rendering for Browse View
+         */
+        function renderProducts(category) {
+            browseTitle.textContent = `${category} Collection`;
+            browseContainer.innerHTML = '';
+            
+            // Use the category passed, default to Women if 'Home' is passed
+            const actualCategory = category === 'Home' ? 'Women' : category;
+            const products = PRODUCTS[actualCategory] || PRODUCTS['Women']; 
+
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card flex flex-col justify-between';
+                
+                // Helper to render stars
+                const renderStars = (rating) => {
+                    let stars = '';
+                    for (let i = 0; i < 5; i++) {
+                        stars += `<span class="text-xs ${i < rating ? 'rating-star' : 'text-gray-300'}">★</span>`;
+                    }
+                    return stars;
+                };
+
+                productCard.innerHTML = `
+                    <div class="mb-3">
+                        <img src="${product.imageUrl}" 
+                             onerror="this.onerror=null;this.src='https://placehold.co/200x250/f3f4f6/374151?text=${product.name.substring(0, 8)}';"
+                             alt="${product.name}" 
+                             class="w-full h-40 object-cover rounded-lg mb-3">
+                        <p class="text-sm font-light text-gray-500">${product.brand}</p>
+                        <h4 class="text-base font-semibold text-gray-800 truncate mb-1" title="${product.name}">${product.name}</h4>
+                        <div class="flex items-center space-x-1 mb-2">
+                            <div class="text-sm">${renderStars(product.rating)}</div>
+                        </div>
+                    </div>
+                    <!-- Footer with Price and Add to Cart -->
+                    <div class="flex flex-col">
+                        <p class="text-lg font-extrabold text-gray-900 mb-2">₹${product.price.toLocaleString('en-IN')}</p>
+                        <button onclick="event.stopPropagation(); addItemToCartFromBrowse('${product.name}', ${product.price}, 1, '${product.imageUrl}', '${product.brand}')"
+                                class="w-full py-2 text-white font-semibold rounded-lg primary-button transition duration-150 text-sm hover:opacity-90">
+                            Add to Cart
+                        </button>
+                    </div>
+                `;
+
+                browseContainer.appendChild(productCard);
+            });
+        }
+
+
+        /**
+         * Firestore Path Helper
+         */
+        function getCollectionPath() {
+            if (!currentUserId) {
+                console.error("User ID not available.");
+                return null;
+            }
+            // Private path for user-specific cart items
+            return `/artifacts/${appId}/users/${currentUserId}/ecom_cart`;
+        }
+
+
+        /**
+         * Firestore CRUD Operations
+         */
+
+        async function addItemToCart(name, price, quantity, imageUrl, brand) {
+            const collectionPath = getCollectionPath();
+            if (!collectionPath) return;
+
+            const newItem = {
+                name: name,
+                price: parseFloat(price) || 0,
+                quantity: parseInt(quantity) || 1,
+                imageUrl: imageUrl || 'https://placehold.co/100x100/f3f4f6/374151?text=Product',
+                brand: brand || 'Generic',
+                createdAt: Date.now(),
+            };
+
+            try {
+                await runWithBackoff(async () => {
+                    await addDoc(collection(db, collectionPath), newItem);
+                });
+                console.log("Item added to cart successfully:", name);
+                showModal("Success!", `${name} has been added to your cart.`, false);
+                return true;
+            } catch (error) {
+                console.error("Error adding item to cart:", error);
+                showModal("Error", "Could not add item to the cart. Please try again.");
+                return false;
+            }
+        }
+        
+        // Wrapper for browse page button
+        window.addItemToCartFromBrowse = function(name, price, quantity, imageUrl, brand) {
+            addItemToCart(name, price, quantity, imageUrl, brand);
+        }
+
+        window.updateQuantity = async function(id, currentQuantity, delta) {
+            const newQuantity = currentQuantity + delta;
+            if (newQuantity < 1) {
+                // If quantity goes below 1, show confirmation modal
+                showModal('Confirm Removal', 'Are you sure you want to completely remove this item from your cart?', true, `deleteItem('${id}')`);
+                return;
+            }
+            
+            const collectionPath = getCollectionPath();
+            if (!collectionPath) return;
+
+            try {
+                await runWithBackoff(async () => {
+                    const itemRef = doc(db, collectionPath, id);
+                    await updateDoc(itemRef, { quantity: newQuantity });
+                });
+            } catch (error) {
+                console.error(`Error updating quantity for item ${id}:`, error);
+                showModal("Error", "Could not update item quantity.");
+            }
+        }
+
+        window.deleteItem = async function(id) {
+            const collectionPath = getCollectionPath();
+            if (!collectionPath) return;
+
+            try {
+                await runWithBackoff(async () => {
+                    const itemRef = doc(db, collectionPath, id);
+                    await deleteDoc(itemRef);
+                });
+            } catch (error) {
+                console.error(`Error deleting item ${id}:`, error);
+                showModal("Error", "Could not remove item from cart.");
+            }
+        }
+
+        /**
+         * Cart Item Renderer and Summary Calculator
+         */
+
+        function updateOrderSummary(items) {
+            // Calculate subtotal
+            const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Mock discount (matches the image's design: -₹2,000)
+            const discount = 2000;
+            const shipping = 0; 
+            
+            const total = Math.max(0, subtotal - discount + shipping); 
+
+            // Update UI
+            summaryItemCountDisplay.textContent = items.length;
+            
+            subtotalDisplay.textContent = `₹${subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            discountDisplay.textContent = `-₹${discount.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+            totalDisplay.textContent = `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function renderCart(items) {
+            cartItemsContainer.innerHTML = '';
+            itemCountDisplay.textContent = items.length;
+            cartCountBadge.textContent = items.length;
+
+            loadingElement.classList.add('hidden');
+            emptyMessage.classList.toggle('hidden', items.length > 0);
+
+            updateOrderSummary(items);
+            
+            items.forEach(item => {
+                const finalPrice = item.price * item.quantity;
+                const itemCard = document.createElement('div');
+                itemCard.className = 'cart-item-card flex items-center space-x-4 border-b border-gray-100 pb-4';
+                
+                itemCard.innerHTML = `
+                    <!-- Product Image -->
+                    <img src="${item.imageUrl}" 
+                         onerror="this.onerror=null;this.src='https://placehold.co/80x100/f3f4f6/374151?text=Product';"
+                         alt="${item.name}" 
+                         class="w-20 h-24 object-cover rounded-md flex-shrink-0">
+
+                    <!-- Product Details -->
+                    <div class="flex-grow min-w-0">
+                        <h4 class="text-base font-semibold text-gray-800 truncate mb-1" title="${item.name}">${item.name}</h4>
+                        <p class="text-sm font-light text-gray-500">${item.brand || 'ClickCart'}</p>
+                        <p class="text-xl font-extrabold text-gray-900 mb-2">₹${item.price.toLocaleString('en-IN')}</p>
+                        <p class="text-xs text-gray-400 line-through">₹${(item.price * 1.5).toLocaleString('en-IN')}</p>
+                    </div>
+
+                    <!-- Quantity Control -->
+                    <div class="flex items-center space-x-2 flex-shrink-0">
+                        <button onclick="updateQuantity('${item.id}', ${item.quantity}, -1)" class="quantity-btn">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                        </button>
+                        <span class="text-lg font-bold w-6 text-center">${item.quantity}</span>
+                        <button onclick="updateQuantity('${item.id}', ${item.quantity}, 1)" class="quantity-btn">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        </button>
+                    </div>
+
+                    <!-- Delete Button -->
+                    <button onclick="deleteItem('${item.id}')" 
+                            class="p-2 text-gray-400 hover:text-red-500 rounded-full transition flex-shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                `;
+
+                cartItemsContainer.appendChild(itemCard);
+            });
+        }
+
+        /**
+         * Real-Time Listener
+         */
+        function startCartListener() {
+            const collectionPath = getCollectionPath();
+            if (!collectionPath) return;
+
+            const itemsQuery = collection(db, collectionPath);
+
+            onSnapshot(itemsQuery, (snapshot) => {
+                const items = snapshot.docs.map(doc => ({
+                    id: doc.id,
+                    ...doc.data()
+                }));
+                renderCart(items);
+            }, (error) => {
+                console.error("Error listening to cart:", error);
+                loadingElement.innerHTML = '<p class="text-red-500">Error fetching data. Try refreshing.</p>';
+            });
+        }
+
+
+        /**
+         * Event Listener Setup for the Modal Form
+         */
+        addItemForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const itemNameInput = document.getElementById('modalItemName');
+            const itemPriceInput = document.getElementById('modalItemPrice');
+            const itemQuantityInput = document.getElementById('modalItemQuantity');
+            const itemImageInput = document.getElementById('modalItemImage');
+
+            const name = itemNameInput.value.trim();
+            const price = itemPriceInput.value;
+            const quantity = itemQuantityInput.value;
+            const imageUrl = itemImageInput.value.trim();
+
+            if (name && price && quantity) {
+                addItemForm.querySelector('button[type="submit"]').disabled = true;
+                addItemForm.querySelector('button[type="submit"]').textContent = 'Adding...';
+                
+                const success = await addItemToCart(name, price, quantity, imageUrl, 'Manual Entry');
+
+                addItemForm.querySelector('button[type="submit"]').disabled = false;
+                addItemForm.querySelector('button[type="submit"]').textContent = 'Add to Cart';
+
+                if (success) {
+                    itemNameInput.value = '';
+                    itemPriceInput.value = '';
+                    itemQuantityInput.value = '1';
+                    itemImageInput.value = '';
+                    document.getElementById('addModal').classList.add('hidden');
+                }
+            }
+        });
+
+        // Initialize the application
+        initFirebase();
+    </script>
+</body>
+</html>

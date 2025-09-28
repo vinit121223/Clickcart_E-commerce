@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClickCart E-commerce</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --color-primary: #ff5740; /* Reddish-Orange Accent */
+            --color-primary-hover: #e54d37;
+            --color-light-bg: #f5f6f8;
+            --color-card-bg: #ffffff;
+            --color-border: #f0f0f5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-light-bg);
+            color: #333;
+        }
+        
+        /* Utility Classes for Reused Styles */
+        .primary-btn {
+            background-color: var(--color-primary);
+            color: white;
+            transition: all 0.2s;
+        }
+        .primary-btn:hover {
+            background-color: var(--color-primary-hover);
+        }
+        .secondary-nav-active {
+            background-color: #f7f3f3;
+            border-left: 4px solid var(--color-primary);
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+        .nav-link:hover {
+            color: var(--color-primary);
+        }
+        .sale-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            padding: 2px 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: white;
+            background-color: var(--color-primary);
+            border-radius: 6px;
+            z-index: 10;
+            line-height: 1;
+        }
+        .product-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .filter-header {
+            cursor: pointer;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': 'var(--color-primary)',
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen">
+
+    <!-- Header / Top Navigation Bar -->
+    <header id="main-header" class="bg-white sticky top-0 z-20 shadow-md p-4 border-b border-gray-200">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between">
+            <!-- Logo and Main Navigation -->
+            <div class="flex items-center justify-between w-full md:w-auto mb-3 md:mb-0">
+                <a href="#" onclick="renderView('Shop')" class="text-2xl font-bold text-gray-800 flex items-center">
+                    <i data-lucide="shopping-cart" class="w-6 h-6 mr-2 text-primary"></i>
+                    ClickCart
+                </a>
+                
+                <!-- Main Nav Links -->
+                <nav class="hidden sm:flex ml-8 space-x-6 text-sm font-medium">
+                    <a href="#" onclick="renderView('Shop')" id="nav-Shop" class="nav-link text-gray-700">Products</a>
+                    <a href="#" onclick="renderView('Cart')" id="nav-Cart" class="nav-link text-gray-700">Cart</a>
+                    <a href="#" onclick="renderView('Dashboard')" id="nav-Dashboard" class="nav-link text-gray-700">Profile</a>
+                </nav>
+
+                 <!-- User Icons (Mobile/Desktop) -->
+                <div class="flex sm:hidden items-center space-x-4">
+                    <button class="text-gray-600 hover:text-primary transition">
+                        <i data-lucide="user" class="w-6 h-6"></i>
+                    </button>
+                    <button class="relative text-gray-600 hover:text-primary transition" onclick="renderView('Cart')">
+                        <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                        <span id="cart-count-mobile" class="absolute -top-1 -right-1.5 bg-primary text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Search Bar (Desktop) -->
+            <div class="hidden sm:block flex-grow max-w-xl mx-8">
+                <div class="relative">
+                    <input type="text" placeholder="Search for products..." class="w-full py-2.5 pl-5 pr-12 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary transition duration-150">
+                    <button class="absolute right-0 top-0 h-full px-4 text-white primary-btn rounded-r-xl flex items-center">
+                        <i data-lucide="search" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- User Icons (Desktop) -->
+            <div class="hidden sm:flex items-center space-x-4">
+                 <button class="text-gray-600 hover:text-primary transition">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                </button>
+                <button class="relative text-gray-600 hover:text-primary transition" onclick="renderView('Cart')">
+                    <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                    <span id="cart-count-desktop" class="absolute -top-1 -right-1.5 bg-primary text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="app-content" class="max-w-7xl mx-auto p-4 sm:p-6"></main>
+    
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto mt-8 flex justify-between items-center text-xs text-gray-400 p-4 border-t border-gray-200">
+        <p>© 2025 ClickCart. All rights reserved.</p>
+        <div class="flex space-x-3">
+             <i data-lucide="instagram" class="w-4 h-4 hover:text-primary transition"></i>
+             <i data-lucide="facebook" class="w-4 h-4 hover:text-primary transition"></i>
+             <i data-lucide="twitter" class="w-4 h-4 hover:text-primary transition"></i>
+             <i data-lucide="youtube" class="w-4 h-4 hover:text-primary transition"></i>
+        </div>
+    </footer>
+
+    <!-- JavaScript for View Management and Responsiveness -->
+    <script>
+        let currentPage = 'Shop'; // Initial state
+
+        // --- Product and Cart Data ---
+
+        const PRODUCTS = [
+            // Based on 'Tailored Berg Aptsist' from the cart image ($799.99 original price)
+            { id: 1, name: 'Tailored Berg Aptsist Blazer', category: 'Tops', originalPrice: 799.99, salePrice: 639.99, rating: 4.5, imageText: 'Blazer', brand: 'ZARA' },
+            // Placeholder/complementary items
+            { id: 2, name: 'Modern Slim Fit Indigo Jeans', category: 'Bottoms', originalPrice: 129.99, salePrice: 99.99, rating: 4.8, imageText: 'Jeans', brand: 'LEVI\'S' },
+            // Based on 'Mardk Erive' from the dashboard image ($730)
+            { id: 3, name: 'Mardk Erive Chronograph Watch', category: 'Accessories', originalPrice: 730.00, salePrice: 730.00, rating: 4.2, imageText: 'Watch', brand: 'Mardk Erive' },
+            { id: 4, name: 'White Signature Cotton T-Shirt', category: 'Tops', originalPrice: 49.99, salePrice: 39.99, rating: 4.1, imageText: 'Tee', brand: 'GAP' },
+            { id: 5, name: 'Navy Blue Chinos', category: 'Bottoms', originalPrice: 85.00, salePrice: 68.00, rating: 4.6, imageText: 'Chinos', brand: 'Dockers' },
+            { id: 6, name: 'Genuine Leather Bifold Wallet', category: 'Accessories', originalPrice: 150.00, salePrice: 150.00, rating: 4.7, imageText: 'Wallet', brand: 'Bellroy' },
+            { id: 7, name: 'Oversized Knit Sweater', category: 'Tops', originalPrice: 159.99, salePrice: 127.99, rating: 4.3, imageText: 'Sweater', brand: 'ASOS' },
+            { id: 8, name: 'Classic Black Oxfords', category: 'Shoes', originalPrice: 220.00, salePrice: 198.00, rating: 4.9, imageText: 'Shoes', brand: 'Clarks' },
+        ];
+
+        // Initial cart state based on the previous cart view (1 item was listed in the summary)
+        let CART_ITEMS = [
+            { productId: 1, quantity: 1, size: 'M' }, // Tailored Berg Aptsist
+            { productId: 2, quantity: 2, size: '32/32' }, // Modern Slim Fit Jeans
+            { productId: 7, quantity: 1, size: 'L' }, // Oversized Knit Sweater
+        ];
+
+        // Helper function to get product details from ID
+        const getProduct = (id) => PRODUCTS.find(p => p.id === id);
+
+        // --- Cart Logic Helpers ---
+
+        const getCartTotal = () => {
+            let subtotal = 0;
+            let totalItems = 0;
+
+            CART_ITEMS.forEach(item => {
+                const product = getProduct(item.productId);
+                if (product) {
+                    subtotal += product.salePrice * item.quantity;
+                    totalItems += item.quantity;
+                }
+            });
+
+            const discount = subtotal * 0.20; // 20% discount as implied by the previous cart summary
+            const estimatedTax = subtotal * 0.08; // Mock 8% tax
+            const finalTotal = subtotal - discount + estimatedTax;
+
+            return {
+                subtotal: subtotal.toFixed(2),
+                discount: discount.toFixed(2),
+                tax: estimatedTax.toFixed(2),
+                finalTotal: finalTotal.toFixed(2),
+                itemCount: totalItems
+            };
+        };
+        
+        const updateCartCount = () => {
+            const count = CART_ITEMS.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-count-mobile').textContent = count;
+            document.getElementById('cart-count-desktop').textContent = count;
+        };
+
+
+        // --- View Rendering Logic ---
+
+        const updateNavHighlight = (activePage) => {
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.classList.remove('font-bold', 'text-primary');
+                link.classList.add('text-gray-700');
+            });
+            const activeLink = document.getElementById(`nav-${activePage}`);
+            if (activeLink) {
+                 activeLink.classList.add('font-bold', 'text-primary');
+                 activeLink.classList.remove('text-gray-700');
+            }
+        };
+
+        const renderView = (page) => {
+            currentPage = page;
+            const contentDiv = document.getElementById('app-content');
+            
+            // Clear previous content
+            contentDiv.innerHTML = ''; 
+
+            // Update header navigation and cart count
+            updateNavHighlight(page);
+            updateCartCount();
+
+            // Render new content based on page
+            switch (page) {
+                case 'Dashboard':
+                    contentDiv.innerHTML = renderDashboard();
+                    break;
+                case 'Cart':
+                    contentDiv.innerHTML = renderCart();
+                    break;
+                case 'Shop':
+                default:
+                    contentDiv.innerHTML = renderProductListing();
+                    break;
+            }
+            
+            // Re-initialize Lucide Icons for the new content
+            lucide.createIcons();
+
+            // Setup listeners specific to the rendered view (e.g., filter toggles)
+            setupViewListeners(page);
+        };
+
+        const setupViewListeners = (page) => {
+            if (page === 'Shop') {
+                const filters = document.querySelectorAll('.filter-header');
+                filters.forEach(header => {
+                    header.addEventListener('click', (e) => {
+                        // Prevent link following if header is an anchor
+                        e.preventDefault(); 
+                        const content = header.nextElementSibling;
+                        const icon = header.querySelector('[data-lucide="chevron-up"], [data-lucide="chevron-down"]');
+                        
+                        if (content.classList.contains('hidden')) {
+                            content.classList.remove('hidden');
+                            icon.setAttribute('data-lucide', 'chevron-up');
+                        } else {
+                            content.classList.add('hidden');
+                            icon.setAttribute('data-lucide', 'chevron-down');
+                        }
+                        // Re-initialize icons after changing their data-lucide attribute
+                        lucide.createIcons(); 
+                    });
+                });
+            }
+        }
+
+        // --- Dashboard View (Profile/Orders/Payments) ---
+        const renderDashboard = () => {
+            // Adapted from the original file, optimized for responsiveness
+            return `
+                <div class="text-2xl font-semibold mb-6">User Dashboard</div>
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+
+                    <!-- COLUMN 1: Sidebar Navigation (lg:col-span-1) -->
+                    <div class="lg:col-span-1">
+                        <div class="bg-white rounded-xl shadow-lg p-5 border border-gray-200 space-y-2">
+                            <!-- Nav Item: Profile -->
+                            <a href="#" class="flex items-center justify-between p-3 rounded-xl secondary-nav-active">
+                                <span class="flex items-center">
+                                    <i data-lucide="user" class="w-5 h-5 mr-3"></i>
+                                    Profile
+                                </span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            </a>
+                            <!-- Nav Item: Orders -->
+                            <a href="#" class="flex items-center justify-between p-3 rounded-xl text-gray-700 hover:bg-gray-50 transition">
+                                <span class="flex items-center">
+                                    <i data-lucide="package" class="w-5 h-5 mr-3"></i>
+                                    Orders
+                                </span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            </a>
+                            <!-- Nav Item: Wishlist -->
+                            <a href="#" class="flex items-center justify-between p-3 rounded-xl text-gray-700 hover:bg-gray-50 transition">
+                                <span class="flex items-center">
+                                    <i data-lucide="heart" class="w-5 h-5 mr-3"></i>
+                                    Wishlist
+                                </span>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+                            </a>
+                            <!-- Nav Item: Saved Payments -->
+                            <a href="#" class="flex items-center p-3 rounded-xl text-gray-700 hover:bg-gray-50 transition">
+                                <i data-lucide="credit-card" class="w-5 h-5 mr-3"></i>
+                                Saved Payments
+                            </a>
+
+                            <!-- Logout Button -->
+                            <div class="pt-4">
+                                <button class="w-full flex items-center justify-center primary-btn hover:opacity-90 text-white font-medium py-3 rounded-xl transition duration-200">
+                                    Logout
+                                    <i data-lucide="log-out" class="w-5 h-5 ml-2"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- COLUMN 2 & 3: Profile Info and Order History (lg:col-span-3) -->
+                    <div class="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-6">
+                        
+                        <!-- Profile Information Card (md:col-span-2) -->
+                        <div class="md:col-span-2 bg-white rounded-xl shadow-lg p-6 border border-gray-200">
+                            <div class="flex justify-between items-center mb-5">
+                                <h2 class="text-xl font-semibold text-gray-800">Profile Information</h2>
+                                <i data-lucide="ellipsis" class="w-6 h-6 text-gray-400"></i>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Name</label>
+                                    <input type="text" value="John Doe" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                                </div>
+                                 <div>
+                                    <label class="block text-sm font-medium text-gray-600 mb-1">Email</label>
+                                    <input type="email" value="john.doe@example.com" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary focus:border-primary">
+                                </div>
+                                 <div class="sm:col-span-2">
+                                     <label class="block text-sm font-medium text-gray-600 mb-1">Saved Addresses</label>
+                                     <div class="flex flex-col space-y-2 mb-4">
+                                         <p class="text-sm text-gray-500 bg-gray-50 p-3 rounded-lg border border-gray-200">
+                                             123 Main St, Apt 4B, Springfield, MA 01101
+                                         </p>
+                                     </div>
+                                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-2 space-y-4 sm:space-y-0">
+                                        <a href="#" class="text-sm text-primary font-medium hover:underline">Add New Address</a>
+                                        <button class="primary-btn px-6 py-3 font-medium rounded-xl">Save Changes</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order History and Status (md:col-span-1) -->
+                        <div class="md:col-span-1 space-y-6">
+                            
+                            <!-- Order History Card -->
+                            <div class="bg-white rounded-xl shadow-lg p-5 border border-gray-200">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-800">Order History</h3>
+                                    <i data-lucide="ellipsis" class="w-5 h-5 text-gray-400"></i>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3 border-b pb-3 mb-3">
+                                    <img src="https://placehold.co/60x60/f0f0f0/333?text=Item" onerror="this.onerror=null;this.src='https://placehold.co/60x60/f0f0f0/333?text=Order';" alt="Item Image" class="w-10 h-10 rounded-lg object-cover">
+                                    <div class="flex-grow">
+                                        <p class="text-sm font-medium text-gray-800">Delivered</p>
+                                        <p class="text-xs text-gray-500">Shipped LG1</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-base font-semibold text-gray-800">$280.60</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="space-y-3 text-sm">
+                                    <div class="flex justify-between text-gray-700">
+                                        <span>Status</span>
+                                        <span class="font-medium text-primary">Shipped</span>
+                                    </div>
+                                    <a href="#" class="text-primary font-medium hover:underline flex justify-end">Track Order</a>
+                                </div>
+                                
+                            </div>
+
+                             <!-- Wishlist Item Mock (Mardk Erive from image) -->
+                            <div class="bg-white rounded-xl shadow-lg p-5 border border-gray-200">
+                                <div class="flex justify-between items-center mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-800">Wishlist Item</h3>
+                                    <i data-lucide="ellipsis" class="w-5 h-5 text-gray-400"></i>
+                                </div>
+                                
+                                <div class="flex items-center space-x-3">
+                                    <img src="https://placehold.co/60x60/333/fff?text=Watch" onerror="this.onerror=null;this.src='https://placehold.co/60x60/333/fff?text=Watch';" alt="Mardk Erive Watch" class="w-14 h-14 object-cover rounded-lg border border-gray-100">
+                                    <div class="flex-grow">
+                                        <p class="text-sm font-medium text-gray-800">Mardk Erive Chronograph</p>
+                                        <p class="text-xs text-gray-500">$730.00</p>
+                                    </div>
+                                    <button class="primary-btn px-4 py-2 font-medium rounded-lg text-sm">Add to Cart</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Saved Payment Methods (lg:col-span-4) -->
+                    <div class="lg:col-span-4 bg-white rounded-xl shadow-lg p-6 border border-gray-200">
+                        <div class="flex justify-between items-center mb-5">
+                            <h2 class="text-xl font-semibold text-gray-800">Saved Payment Methods</h2>
+                            <i data-lucide="ellipsis" class="w-6 h-6 text-gray-400"></i>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                            <!-- VISA -->
+                            <div class="flex justify-between items-center border border-gray-200 p-4 rounded-xl">
+                                <div class="flex items-center space-x-3">
+                                    <i data-lucide="credit-card" class="w-6 h-6 text-primary"></i>
+                                    <div>
+                                        <p class="font-medium text-sm">VISA **** 1234</p>
+                                        <p class="text-xs text-gray-500">Exp: 12/26</p>
+                                    </div>
+                                </div>
+                                <p class="font-semibold text-gray-800">$1.00</p>
+                            </div>
+                            <!-- UPI ID -->
+                            <div class="flex justify-between items-center border border-gray-200 p-4 rounded-xl">
+                                <div class="flex items-center space-x-3">
+                                    <i data-lucide="wallet" class="w-6 h-6 text-primary"></i>
+                                    <div>
+                                        <p class="font-medium text-sm">UPI ID (Wallet)</p>
+                                        <p class="text-xs text-gray-500">E2**-A039-781</p>
+                                    </div>
+                                </div>
+                                <p class="font-semibold text-gray-800">$1.00</p>
+                            </div>
+                            <!-- Wallet -->
+                            <div class="flex justify-between items-center border border-gray-200 p-4 rounded-xl">
+                                <div class="flex items-center space-x-3">
+                                    <i data-lucide="banknote" class="w-6 h-6 text-primary"></i>
+                                    <div>
+                                        <p class="font-medium text-sm">Patym/PhonePhe</p>
+                                        <p class="text-xs text-gray-500">Linked Wallets</p>
+                                    </div>
+                                </div>
+                                <p class="font-semibold text-gray-800">$1.00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        // --- Product Listing View (Shop) ---
+        const renderProductListing = () => {
+             return `
+                <div class="flex flex-col lg:flex-row gap-6">
+
+                    <!-- Filter Sidebar (Hidden on small screens, fixed width on large) -->
+                    <aside class="w-full lg:w-72 bg-white rounded-xl shadow-lg p-5 border border-gray-200 flex-shrink-0">
+                        <div class="flex justify-between items-center pb-4 mb-4 border-b">
+                            <h2 class="text-xl font-semibold text-gray-800">Filter</h2>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- Category Filter -->
+                            <div class="border-b pb-4">
+                                <a href="#" class="filter-header flex justify-between items-center">
+                                    <h3 class="font-semibold text-gray-700">Category</h3>
+                                    <i data-lucide="chevron-up" class="w-5 h-5 text-gray-500"></i>
+                                </a>
+                                <div class="pt-3 space-y-2">
+                                    <label class="flex items-center justify-between text-sm text-gray-600">
+                                        Tops <span class="text-xs text-gray-400">${PRODUCTS.filter(p => p.category === 'Tops').length}</span>
+                                    </label>
+                                    <label class="flex items-center justify-between text-sm text-gray-600">
+                                        Bottoms <span class="text-xs text-gray-400">${PRODUCTS.filter(p => p.category === 'Bottoms').length}</span>
+                                    </label>
+                                    <label class="flex items-center justify-between text-sm text-gray-600">
+                                        Accessories <span class="text-xs text-gray-400">${PRODUCTS.filter(p => p.category === 'Accessories').length}</span>
+                                    </label>
+                                    <label class="flex items-center justify-between text-sm text-gray-600">
+                                        Shoes <span class="text-xs text-gray-400">${PRODUCTS.filter(p => p.category === 'Shoes').length}</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Price Range Filter -->
+                            <div class="border-b pb-4">
+                                <a href="#" class="filter-header flex justify-between items-center">
+                                    <h3 class="font-semibold text-gray-700">Price Range</h3>
+                                    <i data-lucide="chevron-up" class="w-5 h-5 text-gray-500"></i>
+                                </a>
+                                <div class="pt-3 space-y-2">
+                                    <input type="range" min="30" max="800" value="500" class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer range-sm accent-primary">
+                                    <div class="flex justify-between text-xs text-gray-500">
+                                        <span>$30</span>
+                                        <span>$800</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Brand Filter -->
+                            <div class="border-b pb-4">
+                                <a href="#" class="filter-header flex justify-between items-center">
+                                    <h3 class="font-semibold text-gray-700">Brand</h3>
+                                    <i data-lucide="chevron-down" class="w-5 h-5 text-gray-500"></i>
+                                </a>
+                                <div class="pt-3 space-y-2 hidden">
+                                     ${[...new Set(PRODUCTS.map(p => p.brand))].map(brand => `<p class="text-sm text-gray-600">${brand}</p>`).join('')}
+                                </div>
+                            </div>
+                            
+                            <!-- Color Filter -->
+                            <div class="pb-2">
+                                <a href="#" class="filter-header flex justify-between items-center">
+                                    <h3 class="font-semibold text-gray-700">Color</h3>
+                                    <i data-lucide="chevron-up" class="w-5 h-5 text-gray-500"></i>
+                                </a>
+                                <div class="pt-3 flex space-x-2">
+                                    <div class="w-6 h-6 rounded-full bg-red-500 border-2 border-primary cursor-pointer" title="Red"></div>
+                                    <div class="w-6 h-6 rounded-full bg-blue-500 border-2 border-white cursor-pointer hover:border-gray-300" title="Blue"></div>
+                                    <div class="w-6 h-6 rounded-full bg-black border-2 border-white cursor-pointer hover:border-gray-300" title="Black"></div>
+                                    <div class="w-6 h-6 rounded-full bg-gray-400 border-2 border-white cursor-pointer hover:border-gray-300" title="Gray"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </aside>
+
+                    <!-- Product Grid -->
+                    <div class="flex-grow">
+                        <!-- Sorting and Action Bar -->
+                        <div class="bg-white rounded-xl shadow-lg p-4 border border-gray-200 flex flex-wrap justify-between items-center mb-6">
+                            <div class="flex space-x-4 text-sm font-medium text-gray-700">
+                                <span>Sort By: Popularity</span>
+                                <span>Price: Low High</span>
+                            </div>
+                            <div class="flex items-center mt-3 sm:mt-0 space-x-3">
+                                <button class="text-gray-500 text-sm hover:text-primary transition flex items-center">
+                                    <i data-lucide="x" class="w-4 h-4 mr-1"></i> Clear Filter
+                                </button>
+                                <button class="primary-btn px-4 py-2 font-medium rounded-xl text-sm">Refine</button>
+                            </div>
+                        </div>
+
+                        <h2 class="text-xl font-semibold mb-4 text-gray-800">Featured Categories</h2>
+
+                        <!-- Product Grid (Responsive: 2 columns mobile, 3 tablet, 4+ desktop) -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-6">
+                            ${PRODUCTS.map((product) => `
+                                <div class="product-card bg-white rounded-xl shadow-md p-3 border border-gray-100 relative">
+                                    ${product.originalPrice !== product.salePrice ? '<span class="sale-badge">SALE</span>' : ''}
+                                    <img src="https://placehold.co/200x200/ffeedd/333?text=${product.imageText}" onerror="this.onerror=null;this.src='https://placehold.co/200x200/ffeedd/333?text=${product.imageText}';" alt="${product.name}" class="w-full h-32 sm:h-40 object-cover rounded-lg mb-3">
+                                    <div class="flex flex-col items-start">
+                                        <p class="text-sm font-semibold text-gray-800 line-clamp-2">${product.name}</p>
+                                        <div class="flex items-center my-1 text-xs text-yellow-500">
+                                            ${Array(5).fill(null).map((_, j) => `<i data-lucide="${j < Math.floor(product.rating) ? 'star' : (j < product.rating ? 'star-half' : 'star')}" class="w-3 h-3 ${j < product.rating ? 'fill-yellow-500' : 'text-gray-300'}"></i>`).join('')}
+                                            <span class="ml-1 text-gray-500">(${product.rating.toFixed(1)})</span>
+                                        </div>
+                                        <p class="text-sm font-bold text-primary">$${product.salePrice.toFixed(2)}</p>
+                                        ${product.originalPrice !== product.salePrice ? `<p class="text-xs text-gray-400 line-through">$${product.originalPrice.toFixed(2)}</p>` : ''}
+                                        <button class="w-full text-xs mt-2 py-1.5 border border-primary text-primary hover:bg-primary hover:text-white rounded-lg transition">
+                                            Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="flex justify-center items-center space-x-4 mt-8">
+                            <button class="p-3 rounded-full border border-gray-300 text-gray-500 hover:bg-gray-100 transition">
+                                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                            </button>
+                            <button class="w-10 h-10 rounded-full font-semibold bg-primary text-white">1</button>
+                            <button class="w-10 h-10 rounded-full bg-white text-gray-700 hover:bg-gray-100 font-semibold">2</button>
+                            <button class="w-10 h-10 rounded-full bg-white text-gray-700 hover:bg-gray-100 font-semibold">3</button>
+                            <button class="w-10 h-10 rounded-full bg-white text-gray-700 hover:bg-gray-100 font-semibold">...</button>
+                            <button class="p-3 rounded-full border border-gray-300 text-gray-500 hover:bg-gray-100 transition">
+                                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+        
+        // --- Cart View ---
+        const renderCart = () => {
+            const cartTotals = getCartTotal();
+
+             return `
+                <div class="text-2xl font-semibold mb-6">Your Cart (${cartTotals.itemCount} items)</div>
+                <div class="flex flex-col lg:flex-row gap-6">
+
+                    <!-- Cart Items Column (Left, Takes full width on mobile) -->
+                    <div class="lg:w-3/5 space-y-4">
+                        ${CART_ITEMS.map((cartItem) => {
+                            const product = getProduct(cartItem.productId);
+                            if (!product) return '';
+                            const totalItemPrice = (product.salePrice * cartItem.quantity).toFixed(2);
+                            return `
+                                <div class="bg-white rounded-xl shadow-lg p-5 border border-gray-200 flex flex-col sm:flex-row items-start sm:items-center space-y-3 sm:space-y-0 sm:space-x-4">
+                                    <!-- Image -->
+                                    <img src="https://placehold.co/100x120/4a4a4a/fff?text=${product.imageText}" onerror="this.onerror=null;this.src='https://placehold.co/100x120/4a4a4a/fff?text=${product.imageText}';" alt="Cart Item" class="w-24 h-28 object-cover rounded-lg flex-shrink-0">
+                                    
+                                    <!-- Details -->
+                                    <div class="flex-grow">
+                                        <p class="text-lg font-semibold text-gray-800">${product.name}</p>
+                                        <p class="text-sm text-gray-500">${product.brand} | Size: ${cartItem.size}</p>
+                                        <div class="flex items-center mt-1">
+                                            <p class="text-xl font-bold text-primary mr-2">$${product.salePrice.toFixed(2)}</p>
+                                            ${product.originalPrice !== product.salePrice ? `<p class="text-sm text-gray-400 line-through">$${product.originalPrice.toFixed(2)}</p>` : ''}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Quantity & Actions -->
+                                    <div class="flex flex-col items-start sm:items-end space-y-2 pt-3 sm:pt-0">
+                                        <div class="flex items-center space-x-2">
+                                            <button class="p-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                                                <i data-lucide="minus" class="w-4 h-4 text-gray-600"></i>
+                                            </button>
+                                            <span class="w-8 text-center font-medium">${cartItem.quantity}</span>
+                                            <button class="p-2 border border-gray-300 rounded-lg hover:bg-gray-50">
+                                                <i data-lucide="plus" class="w-4 h-4 text-gray-600"></i>
+                                            </button>
+                                        </div>
+                                        <button class="text-sm text-primary hover:underline flex items-center">
+                                            <i data-lucide="trash-2" class="w-4 h-4 mr-1"></i> Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                        
+                        <button class="w-full py-3 border border-gray-300 rounded-xl text-gray-700 font-medium hover:bg-gray-50 transition" onclick="renderView('Shop')">
+                            Continue Shopping
+                        </button>
+                    </div>
+
+                    <!-- Order Summary Column (Right, Fixed width on desktop) -->
+                    <div class="lg:w-2/5 flex-shrink-0 bg-white rounded-xl shadow-lg p-6 border border-gray-200 h-fit">
+                        <h2 class="text-xl font-semibold mb-5 text-gray-800">Order Summary</h2>
+                        
+                        <div class="space-y-3 border-b pb-4 mb-4">
+                            <div class="flex justify-between items-center text-lg font-bold">
+                                <span>Subtotal (${cartTotals.itemCount} Items)</span>
+                                <span>$${cartTotals.subtotal}</span>
+                            </div>
+                            <div class="flex justify-between text-gray-700">
+                                <span>Shipping</span>
+                                <span>FREE</span>
+                            </div>
+                            <div class="flex justify-between text-gray-700">
+                                <span>Discount (-20% of subtotal)</span>
+                                <span class="text-red-500">-$${cartTotals.discount}</span>
+                            </div>
+                            <div class="flex justify-between text-gray-700 items-center">
+                                <span>Estimated Tax (8%)</span>
+                                <span>+$${cartTotals.tax}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center text-2xl font-bold mb-6">
+                            <span>Total</span>
+                            <span>$${cartTotals.finalTotal}</span>
+                        </div>
+
+                        <button class="w-full primary-btn px-6 py-3 font-semibold rounded-xl mb-3">
+                            Proceed to Checkout
+                        </button>
+                        <button class="w-full bg-gray-200 text-gray-700 px-6 py-3 font-medium rounded-xl hover:bg-gray-300">
+                            Continue Shopping
+                        </button>
+                    </div>
+                </div>
+            `;
+        };
+
+        // --- Initialization ---
+
+        window.onload = () => {
+            // Initial render of the default page
+            renderView(currentPage); 
+            // Create icons globally (for header/footer)
+            lucide.createIcons();
+        };
+
+        // Re-render the view if the user clicks any internal navigation link 
+        // that hasn't explicitly called renderView (e.g., side nav in dashboard)
+        document.addEventListener('click', (e) => {
+            // Check if the click target or its parent is an anchor with href="#" and prevent default
+            if (e.target.closest('a') && e.target.closest('a').getAttribute('href') === '#') {
+                e.preventDefault();
+            }
+        });
+
+    </script>
+</body>
+</html>

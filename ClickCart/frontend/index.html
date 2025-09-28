@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClickCart - Winter Collection Sale</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7f9fc; }
+        /* Custom gradient from the mockup */
+        .gradient-bg {
+            background-image: linear-gradient(to right, #ef4444, #f97316);
+        }
+        .product-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+        .star-rating {
+            color: #f59e0b; /* Amber */
+        }
+    </style>
+</head>
+<body>
+
+<div id="app" class="min-h-screen">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                <h1 class="text-xl font-bold text-gray-800">ClickCart</h1>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="hidden md:block flex-1 max-w-xl mx-8">
+                <div class="relative">
+                    <input type="text" placeholder="Search for products..." class="w-full py-2 pl-4 pr-10 border border-gray-200 rounded-lg focus:ring-red-500 focus:border-red-500">
+                    <button class="absolute right-0 top-0 mt-2 mr-3 text-gray-400 hover:text-red-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- User Icons -->
+            <div class="flex items-center space-x-4">
+                <a href="#" class="text-sm text-gray-600 hover:text-red-500 hidden sm:block">Hello, vinit</a>
+                <a href="#" class="p-2 text-gray-600 hover:text-red-500 rounded-full bg-gray-50">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                </a>
+                <a href="#" class="p-2 text-gray-600 hover:text-red-500 rounded-full bg-gray-50 relative">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-red-500 rounded-full">2</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Navigation -->
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-start space-x-6 py-2">
+                <a href="C:\Users\vinit\OneDrive\Desktop\ClickCart\frontend\men_listing.html" class="nav-link">Men</a>
+                <a href="C:\Users\vinit\OneDrive\Desktop\ClickCart\frontend\women_listing.html" class="nav-link">Women</a>
+                <a href="C:\Users\vinit\OneDrive\Desktop\ClickCart\frontend\kids_listing.html" class="nav-link">Kids</a>
+                <a href="#" class="nav-link">Beauty</a>
+                <a href="#" class="nav-link">Accessories</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+     <!-- Hero Banner (AI Generated Image) -->
+        <div class="rounded-xl overflow-hidden shadow-lg mb-12 relative aspect-video">
+            <div class="absolute inset-0 bg-gradient-to-r from-blue-900 via-transparent to-orange-500 opacity-80"></div>
+            <!-- Updated the image to use h-full instead of a fixed height h-80, and added aspect-video to the parent div for 16:9 ratio -->
+            <img src="C:\Users\vinit\Downloads\clickcart_full_project\images\index_images\winter.png"class="w-full h-full object-cover" alt="Winter Collection Sale Banner">
+            <div class="absolute inset-0 p-8 flex flex-col justify-center items-start text-white">
+                <h2 class="text-4xl sm:text-5xl font-extrabold mb-4 drop-shadow-lg">Winter Collection Sale</h2>
+                <p class="text-xl sm:text-2xl font-semibold mb-6 drop-shadow-md">Up to 60% Off!</p>
+                <button class="bg-white text-blue-900 font-bold py-3 px-8 rounded-full shadow-lg hover:bg-gray-100 transition duration-300">Shop Now</button>
+            </div>
+        </div>
+        <!-- Featured Categories -->
+        <section class="mb-12">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">Featured Categories</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                <!-- Product Card 1: Men's Jacket -->
+                <div class="bg-white product-card rounded-xl overflow-hidden">
+                    <div class="relative">
+                        <img src="C:\Users\vinit\Downloads\clickcart_full_project\images\index_images\men.png"class="w-full h-48 object-cover" alt="Men's Black Jacket">
+                        <span class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full">50% Off</span>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-sm text-gray-500">Men</p>
+                        <h4 class="font-semibold text-gray-800 truncate">Black Leather Jacket</h4>
+                        <div class="flex items-center my-1">
+                            <span class="star-rating">★★★★</span><span class="text-gray-400">★</span>
+                            <span class="text-xs text-gray-500 ml-2">(4.0)</span>
+                        </div>
+                        <p class="text-lg font-bold text-red-600">₹2,999</p>
+                        <button class="w-full mt-2 bg-red-500 text-white py-2 rounded-lg hover:bg-red-600 transition duration-200 text-sm">Add Cart</button>
+                    </div>
+                </div>
+
+                <!-- Product Card 2: Kids' Wear -->
+                <div class="bg-white product-card rounded-xl overflow-hidden">
+                    <div class="relative">
+                        <img src="C:\Users\vinit\Downloads\clickcart_full_project\images\index_images\kid.png" class="w-full h-48 object-cover" alt="Kids' Puffer Jacket">
+                        <span class="absolute top-2 right-2 bg-orange-500 text-white text-xs font-bold px-2 py-1 rounded-full">Deal</span>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-sm text-gray-500">Kids</p>
+                        <h4 class="font-semibold text-gray-800 truncate">Red Puffer Jacket</h4>
+                        <div class="flex items-center my-1">
+                            <span class="star-rating">★★★★★</span>
+                            <span class="text-xs text-gray-500 ml-2">(5.0)</span>
+                        </div>
+                        <p class="text-lg font-bold text-red-600">₹1,999</p>
+                        <button class="w-full mt-2 bg-red-500 text-white py-2 rounded-lg hover:bg-red-600 transition duration-200 text-sm">Add Cart</button>
+                    </div>
+                </div>
+
+                <!-- Product Card 3: winter coat -->
+                <div class="bg-white product-card rounded-xl overflow-hidden">
+                    <div class="relative">
+                        <img src="C:\Users\vinit\Downloads\clickcart_full_project\images\index_images\women.png" class="w-full h-48 object-cover" alt="Women's winter coat">
+                        <span class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded-full">New</span>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-sm text-gray-500">Women</p>
+                        <h4 class="font-semibold text-gray-800 truncate"> winter coat</h4>
+                        <div class="flex items-center my-1">
+                            <span class="star-rating">★★★★</span><span class="text-gray-400">★</span>
+                            <span class="text-xs text-gray-500 ml-2">(4.2)</span>
+                        </div>
+                        <p class="text-lg font-bold text-red-600">₹2,599</p>
+                        <button class="w-full mt-2 bg-red-500 text-white py-2 rounded-lg hover:bg-red-600 transition duration-200 text-sm">Add Cart</button>
+                    </div>
+                </div>
+
+                <!-- Product Card 4: Bag/Accessories -->
+                <div class="bg-white product-card rounded-xl overflow-hidden">
+                    <div class="relative">
+                        <img src="C:\Users\vinit\Downloads\clickcart_full_project\images\index_images\bag.png" class="w-full h-48 object-cover" alt="Black Duffel Bag">
+                        <span class="absolute top-2 right-2 bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded-full">Top Rated</span>
+                    </div>
+                    <div class="p-4">
+                        <p class="text-sm text-gray-500">Accessories</p>
+                        <h4 class="font-semibold text-gray-800 truncate">Premium Leather Bag</h4>
+                        <div class="flex items-center my-1">
+                            <span class="star-rating">★★★★★</span>
+                            <span class="text-xs text-gray-500 ml-2">(4.8)</span>
+                        </div>
+                        <p class="text-lg font-bold text-red-600">₹3,999</p>
+                        <button class="w-full mt-2 bg-red-500 text-white py-2 rounded-lg hover:bg-red-600 transition duration-200 text-sm">Add Cart</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trending of the Day -->
+        <section class="mb-12">
+            <h3 class="text-2xl font-bold text-gray-800 mb-6">Trending of the Day</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Large Trending Item -->
+                <div class="md:col-span-1 bg-white product-card rounded-xl overflow-hidden p-4">
+                    <div class="flex flex-col sm:flex-row items-center">
+                        <img src="C:\Users\vinit\Downloads\clickcart_full_project\images\index_images\trending 1.png" class="w-full sm:w-1/2 h-40 object-cover rounded-lg mb-4 sm:mb-0 sm:mr-4" alt="Trending Outfit">
+                        <div class="flex-1">
+                            <p class="text-sm text-gray-500">Trending</p>
+                            <h4 class="font-semibold text-gray-800">Complete Winter Outfit</h4>
+                            <div class="flex items-center my-1">
+                                <span class="star-rating">★★★★</span><span class="text-gray-400">★</span>
+                                <span class="text-xs text-gray-500 ml-2">(4.4)</span>
+                            </div>
+                            <p class="text-xl font-bold text-red-600">₹2,999</p>
+                            <button class="mt-2 bg-orange-500 text-white py-2 px-4 rounded-full hover:bg-orange-600 transition duration-200 text-sm">Buy Now</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Smaller Trending Items Row -->
+                <div class="md:col-span-2 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white product-card rounded-xl p-3 flex flex-col items-center text-center">
+                        <img src="C:\Users\vinit\Downloads\clickcart_full_project\images\index_images\trending 2.png" class="w-20 h-20 object-cover rounded-md mb-2" alt="Small Item 1">
+                        <p class="text-xs font-semibold text-gray-800 truncate">Stylish Beanie</p>
+                        <p class="text-sm font-bold text-gray-700">₹499</p>
+                    </div>
+                     <div class="bg-white product-card rounded-xl p-3 flex flex-col items-center text-center">
+                        <img src= "C:\Users\vinit\Downloads\clickcart_full_project\images\index_images\trending 3.png"class="w-20 h-20 object-cover rounded-md mb-2" alt="Small Item 2">
+                        <p class="text-xs font-semibold text-gray-800 truncate">Designer Scarf</p>
+                        <p class="text-sm font-bold text-gray-700">₹799</p>
+                    </div>
+                     <div class="bg-white product-card rounded-xl p-3 flex flex-col items-center text-center">
+                        <img src="C:\Users\vinit\Downloads\clickcart_full_project\images\index_images\trending 4.png" class="w-20 h-20 object-cover rounded-md mb-2" alt="Small Item 3">
+                        <p class="text-xs font-semibold text-gray-800 truncate">Leather Gloves</p>
+                        <p class="text-sm font-bold text-gray-700">₹1,199</p>
+                    </div>
+                     <div class="bg-white product-card rounded-xl p-3 flex flex-col items-center text-center">
+                        <img srcn="C:\Users\vinit\Downloads\clickcart_full_project\images\index_images\trending 5.png" class="w-20 h-20 object-cover rounded-md mb-2" alt="Small Item 4">
+                        <p class="text-xs font-semibold text-gray-800 truncate">Warm Socks Pack</p>
+                        <p class="text-sm font-bold text-gray-700">₹299</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer Newsletter -->
+        <section class="mb-12 p-8 bg-white rounded-xl shadow-lg">
+             <div class="flex flex-col md:flex-row justify-between items-center">
+                <div>
+                    <h4 class="text-xl font-bold text-gray-800 mb-2">Newsletter</h4>
+                    <p class="text-gray-600">Subscribe to get daily updates.</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex w-full md:w-auto">
+                    <input type="email" placeholder="Enter your email" class="flex-1 py-2 px-4 border border-gray-300 rounded-l-lg focus:ring-red-500 focus:border-red-500">
+                    <button class="gradient-bg text-white py-2 px-6 rounded-r-lg font-semibold hover:opacity-90 transition duration-200">Subscribe</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div>
+                <h5 class="font-bold mb-3">Shop</h5>
+                <ul class="space-y-2 text-sm text-gray-300">
+                    <li><a href="#" class="hover:text-red-500">Men's Wear</a></li>
+                    <li><a href="#" class="hover:text-red-500">Women's Wear</a></li>
+                    <li><a href= class="hover:text-red-500">Kids Fashion</a></li>
+                    <li><a href="#" class="hover:text-red-500">Accessories</a></li>
+                    
+                </ul>
+            </div>
+            <div>
+                <h5 class="font-bold mb-3">Company</h5>
+                <ul class="space-y-2 text-sm text-gray-300">
+                    <li><a href="#" class="hover:text-red-500">About Us</a></li>
+                    <li><a href="#" class="hover:text-red-500">Careers</a></li>
+                    <li><a href="#" class="hover:text-red-500">Press</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5 class="font-bold mb-3">Help</h5>
+                <ul class="space-y-2 text-sm text-gray-300">
+                    <li><a href="#" class="hover:text-red-500">FAQ</a></li>
+                    <li><a href="#" class="hover:text-red-500">Shipping</a></li>
+                    <li><a href="#" class="hover:text-red-500">Returns</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5 class="font-bold mb-3">Follow Us</h5>
+                <div class="flex space-x-4 text-xl">
+                    <a href="#" class="hover:text-red-500"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.567-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+                    <a href="#" class="hover:text-red-500"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm6.042 11.782l-10.745 4.998c-.287.133-.526.043-.526-.239l-.001-3.673 9.423-2.91-9.423-2.91v-3.673c0-.282.239-.372.526-.239l10.745 4.998c.232.108.232.333 0 .441z"/></svg></a>
+                    <a href="#" class="hover:text-red-500"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm-2 16h-2v-6h2v6zm-1-6.891c-.607 0-1.1-.496-1.1-1.109 0-.612.492-1.109 1.1-1.109s1.1.497 1.1 1.109c0 .613-.493 1.109-1.1 1.109zm7 6.891h-2v-3.52c0-.817-.417-1.431-1.185-1.431-.692 0-1.298.502-1.298 1.431v3.52h-2v-6h2v1.272c.467-.738 1.352-1.272 2.489-1.272 2.001 0 2.511 1.343 2.511 3.864v3.136z"/></svg></a>
+                    <a href="#" class="hover:text-red-500"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19.615 3.184c-3.604-.263-11.025-.263-14.629 0-3.111.224-4.527 1.91-4.998 4.793-.19.907-.19 3.6-.19 5.021 0 4.293 2.378 7.378 5.617 7.49 1.799.062 2.015.176 4.398.176h1.996c2.383 0 2.599-.114 4.398-.176 3.239-.112 5.617-3.197 5.617-7.49 0-1.421 0-4.114-.19-5.021-.471-2.883-1.887-4.569-4.998-4.793zm-4.47 6.578l-4.569 2.109v-4.218l4.569 2.109z"/></svg></a>
+                </div>
+            </div>
+        </div>
+        <div class="text-center text-sm py-4 border-t border-gray-700">
+            &copy; 2025 ClickCart. All rights reserved.
+        </div>
+    </footer>
+</div>
+
+<script type="module">
+    // --- AI Image Generation API Setup ---
+    const IMAGE_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=";
+    // The API_KEY is automatically provided by the runtime environment as an empty string.
+    const API_KEY = "";
+
+    /**
+     * Calls the Image Generation API with exponential backoff and sets the result to an image element.
+     * @param {string} prompt The text prompt for image generation.
+     * @param {HTMLImageElement} imgElement The <img> element to update.
+     */
+    async function generateAndSetImage(prompt, imgElement) {
+        // Set a loading placeholder and pulsing animation
+        imgElement.src = 'https://placehold.co/400x300/f3f4f6/374151?text=Loading+Image...';
+        imgElement.classList.add('animate-pulse');
+
+        const payload = {
+            instances: [{ prompt: prompt }],
+            parameters: { "sampleCount": 1 }
+        };
+
+        let attempt = 0;
+        const maxRetries = 5;
+
+        while (attempt < maxRetries) {
+            try {
+                const url = IMAGE_API_URL + API_KEY;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                    const base64Data = result.predictions[0].bytesBase64Encoded;
+                    imgElement.src = `data:image/png;base64,${base64Data}`;
+                    imgElement.classList.remove('animate-pulse');
+                    // Optimization: preload the next image by decoding data
+                    new Image().src = imgElement.src;
+                    return; // Success, exit loop
+                } else {
+                    throw new Error('Image generation failed: No base64 data received.');
+                }
+            } catch (error) {
+                console.error(`Attempt ${attempt + 1} failed for prompt "${prompt}":`, error);
+                attempt++;
+                if (attempt < maxRetries) {
+                    const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                    await new Promise(resolve => setTimeout(resolve, delay)); // Exponential backoff
+                } else {
+                    imgElement.src = 'https://placehold.co/400x300/ef4444/ffffff?text=Image+Error';
+                    imgElement.classList.remove('animate-pulse');
+                    console.error('Max retries reached. Image could not be loaded.');
+                    return; // Max retries reached
+                }
+            }
+        }
+    }
+
+    // --- Image Loading Functionality ---
+    window.onload = function () {
+        // 1. Hero Banner Image
+        generateAndSetImage(
+            "Group of diverse young models wearing stylish winter jackets and accessories, in front of an abstract blue and orange geometric background, high-quality e-commerce banner, centered composition.",
+            document.getElementById('hero-image')
+        );
+
+        // 2. Featured Categories Products (4 images)
+        generateAndSetImage(
+            "Young man in a stylish black leather jacket, looking confidently at the camera, professional e-commerce product photo, white background, studio quality.",
+            document.getElementById('product-1')
+        );
+        generateAndSetImage(
+            "Young boy wearing a bright red puffer jacket, smiling, professional e-commerce product photo, white background.",
+            document.getElementById('product-2')
+        );
+        generateAndSetImage(
+            "Young woman wearing a trendy casual printed jacket, fashion studio product photo, white background.",
+            document.getElementById('product-3')
+        );
+        generateAndSetImage(
+            "Premium black leather duffel bag for travel, resting on a white surface, e-commerce product photo.",
+            document.getElementById('product-4')
+        );
+
+        // 3. Trending Items (5 smaller images)
+        generateAndSetImage(
+            "A complete winter outfit on a model: warm jacket, jeans, and boots, full-body shot, casual style, white background.",
+            document.getElementById('trending-1')
+        );
+        generateAndSetImage(
+            "Stylish grey knitted beanie hat, isolated product shot, white background.",
+            document.getElementById('trending-2')
+        );
+        generateAndSetImage(
+            "Luxury wool scarf with subtle pattern, isolated product shot, white background.",
+            document.getElementById('trending-3')
+        );
+        generateAndSetImage(
+            "Brown leather gloves, elegant and warm, isolated product shot, white background.",
+            document.getElementById('trending-4')
+        );
+        generateAndSetImage(
+            "Pack of three colorful warm socks, rolled up, isolated product shot, white background.",
+            document.getElementById('trending-5')
+        );
+    };
+</script>
+
+</body>
+</html>

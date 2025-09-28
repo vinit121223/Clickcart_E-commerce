@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clickcart - Women's Collection</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configure Tailwind to use Inter font and new custom colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary-blue': '#151c38', // Dark Blue/Navy
+                        'accent-orange': '#ff7f36', // Bright Orange
+                        'text-gray': '#555e71', // Standard body text gray
+                        'light-bg': '#f5f5f5', // Very light background
+                        'filter-bg': '#fefefe', // White background for filter sidebar
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles for product cards and effects */
+        .product-card {
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+            border: 1px solid #eee;
+            /* Ensure the anchor tag looks like a block element */
+            display: block;
+            text-decoration: none; /* Remove underline from link */
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+        }
+        .filter-section {
+            transition: max-height 0.3s ease-out;
+            overflow: hidden;
+        }
+        /* Style for the range slider to match the theme */
+        input[type="range"]::-webkit-slider-thumb {
+            background: #ff7f36;
+        }
+    </style>
+</head>
+<body class="bg-light-bg font-sans antialiased text-text-gray">
+
+    <!-- Header / Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white border-b border-gray-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex-shrink-0 flex items-center space-x-1">
+                <svg class="w-8 h-8 text-primary-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                </svg>
+                <a href="#" class="text-2xl font-extrabold text-primary-blue">ClickCart</a>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="hidden md:flex flex-1 max-w-lg mx-8 items-center border border-gray-300 rounded-full overflow-hidden h-10">
+                <input type="search" placeholder="Search for products..." aria-label="Search"
+                       class="w-full h-full p-3 text-sm focus:outline-none placeholder-gray-400">
+                <button class="bg-white p-2 text-gray-500 hover:text-primary-blue">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </button>
+            </div>
+
+            <!-- Icons -->
+            <div class="flex items-center space-x-4 text-gray-600">
+                <a href="#" class="text-xs hover:text-primary-blue transition hidden lg:block">Hi, Lucas</a>
+                <a href="#" class="text-xs hover:text-primary-blue transition hidden lg:block">Deals & Coupons</a>
+                <button class="p-2 hover:text-primary-blue transition duration-150" aria-label="Profile">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                </button>
+                <a href="#" class="relative p-2 hover:text-primary-blue transition duration-150" aria-label="Cart">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <span class="absolute top-1 right-1 inline-flex items-center justify-center w-5 h-5 text-xs font-bold leading-none text-white bg-accent-orange border-2 border-white rounded-full">3</span>
+                </a>
+                <button id="menu-toggle-btn" class="md:hidden p-2 text-gray-600 hover:bg-gray-100 transition duration-150 focus:outline-none" aria-label="Open Menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Secondary Navigation (Categories) -->
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-gray-100 h-10 flex items-center space-x-6 text-primary-blue font-semibold text-sm">
+            <a href="#" class="hover:text-accent-orange transition duration-150">Home</a>
+            <a href="#" class="hover:text-accent-orange transition duration-150">Men</a>
+            <a href="#" class="text-accent-orange border-b-2 border-accent-orange pb-1">Women</a>
+            <a href="product_listing.html" class="hover:text-accent-orange transition duration-150">Kids</a>
+            <a href="#" class="hover:text-accent-orange transition duration-150">Beauty</a>
+            <a href="#" class="hover:text-accent-orange transition duration-150">Accessories</a>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Sort and Filters Bar (Above Products) -->
+        <div class="bg-white p-4 mb-6 rounded-lg shadow-sm flex flex-col md:flex-row justify-between items-center space-y-3 md:space-y-0 text-sm">
+            <div class="flex items-center space-x-6 text-primary-blue font-semibold">
+                <span>Sort By: <span class="text-accent-orange">New Arrivals</span></span>
+                <span>Price: <span class="text-text-gray font-normal">High to Low</span></span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button id="clear-filters-btn" class="text-text-gray flex items-center hover:text-primary-blue transition">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    Clear All
+                </button>
+                <button id="apply-filters-btn" class="bg-accent-orange text-white text-xs font-semibold py-2 px-4 rounded-full hover:bg-orange-500 transition">
+                    APPLY
+                </button>
+                <!-- Filter Toggle for Mobile -->
+                 <button id="mobile-filter-toggle" class="md:hidden text-primary-blue p-2 border rounded-full">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707l-6.707 6.707V19a1 1 0 01-1 1h-2a1 1 0 01-1-1v-4.586l-6.707-6.707A1 1 0 013 6V4z"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Area (Filters + Product Grid) -->
+        <div class="flex flex-col md:flex-row gap-6">
+
+            <!-- Sidebar Filters -->
+            <aside id="sidebar-filters" class="w-full md:w-64 bg-filter-bg p-6 rounded-lg shadow-lg md:sticky md:top-[120px] md:h-fit">
+                <div class="flex justify-between items-center mb-4 border-b pb-2">
+                    <h3 class="text-xl font-bold text-primary-blue">Filter</h3>
+                     <!-- Close button for mobile filter view -->
+                    <button id="close-mobile-filters" class="md:hidden text-gray-600 hover:text-primary-blue">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <div id="filter-container">
+                    <!-- Category Filter -->
+                    <div class="border-b py-4">
+                        <button class="flex justify-between items-center w-full font-semibold text-primary-blue" data-toggle="category-filter">
+                            Category
+                            <svg class="w-4 h-4 transition-transform duration-300 transform rotate-180" data-arrow="category-filter" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="category-filter" class="filter-section mt-3 space-y-2">
+                            <label class="flex items-center text-sm">
+                                <input type="checkbox" class="rounded text-accent-orange focus:ring-accent-orange mr-2"> Tops & Tees (320 items)
+                            </label>
+                            <label class="flex items-center text-sm">
+                                <input type="checkbox" class="rounded text-accent-orange focus:ring-accent-orange mr-2"> Dresses (450 items)
+                            </label>
+                            <label class="flex items-center text-sm">
+                                <input type="checkbox" class="rounded text-accent-orange focus:ring-accent-orange mr-2"> Bottoms (290 items)
+                            </label>
+                            <label class="flex items-center text-sm">
+                                <input type="checkbox" class="rounded text-accent-orange focus:ring-accent-orange mr-2"> Accessories (180 items)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Price Range Filter -->
+                    <div class="border-b py-4">
+                        <button class="flex justify-between items-center w-full font-semibold text-primary-blue" data-toggle="price-filter">
+                            Price Range
+                            <svg class="w-4 h-4 transition-transform duration-300 transform rotate-180" data-arrow="price-filter" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="price-filter" class="filter-section mt-3 space-y-4">
+                            <!-- Dual range slider mock (using a single slider for simplicity) -->
+                            <div class="relative pt-1">
+                                <input type="range" min="800" max="15000" value="7500" class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer range-lg accent-accent-orange" oninput="document.getElementById('price-value').textContent = this.value">
+                                <div class="flex justify-between text-xs text-gray-500 mt-2">
+                                    <span>₹ 800</span>
+                                    <span>₹ 15000</span>
+                                </div>
+                            </div>
+                            <div class="text-sm font-medium text-primary-blue text-center">
+                                Current: ₹ <span id="price-value">7500</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Size Filter -->
+                    <div class="border-b py-4">
+                        <button class="flex justify-between items-center w-full font-semibold text-primary-blue" data-toggle="size-filter">
+                            Size (Women's)
+                            <svg class="w-4 h-4 transition-transform duration-300 transform rotate-180" data-arrow="size-filter" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="size-filter" class="filter-section mt-3 flex space-x-2">
+                            <button class="p-2 border border-gray-300 rounded-md text-xs font-semibold hover:bg-gray-100 transition">XS</button>
+                            <button class="p-2 border border-gray-300 rounded-md text-xs font-semibold bg-primary-blue text-white">S</button>
+                            <button class="p-2 border border-gray-300 rounded-md text-xs font-semibold hover:bg-gray-100 transition">M</button>
+                            <button class="p-2 border border-gray-300 rounded-md text-xs font-semibold hover:bg-gray-100 transition">L</button>
+                            <button class="p-2 border border-gray-300 rounded-md text-xs font-semibold hover:bg-gray-100 transition">XL</button>
+                        </div>
+                    </div>
+
+                    <!-- Brand Filter -->
+                    <div class="border-b py-4">
+                        <button class="flex justify-between items-center w-full font-semibold text-primary-blue" data-toggle="brand-filter">
+                            Brand
+                            <svg class="w-4 h-4 transition-transform duration-300 transform rotate-180" data-arrow="brand-filter" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="brand-filter" class="filter-section mt-3 space-y-2">
+                            <label class="flex items-center text-sm">
+                                <input type="checkbox" class="rounded text-accent-orange focus:ring-accent-orange mr-2" checked> Vero Moda (190 items)
+                            </label>
+                            <label class="flex items-center text-sm">
+                                <input type="checkbox" class="rounded text-accent-orange focus:ring-accent-orange mr-2"> Only (210 items)
+                            </label>
+                            <label class="flex items-center text-sm">
+                                <input type="checkbox" class="rounded text-accent-orange focus:ring-accent-orange mr-2"> Louis Philippe (150 items)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Color Filter -->
+                    <div class="py-4">
+                        <button class="flex justify-between items-center w-full font-semibold text-primary-blue" data-toggle="color-filter">
+                            Color
+                            <svg class="w-4 h-4 transition-transform duration-300 transform rotate-180" data-arrow="color-filter" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                        </button>
+                        <div id="color-filter" class="filter-section mt-3 flex space-x-3">
+                            <span class="w-6 h-6 rounded-full bg-pink-400 border-2 border-white shadow-md cursor-pointer hover:scale-110 transition"></span>
+                            <span class="w-6 h-6 rounded-full bg-blue-800 border-2 border-white shadow-md cursor-pointer hover:scale-110 transition"></span>
+                            <span class="w-6 h-6 rounded-full bg-black border-4 border-accent-orange shadow-md cursor-pointer hover:scale-110 transition"></span>
+                            <span class="w-6 h-6 rounded-full bg-gray-400 border border-gray-300 shadow-md cursor-pointer hover:scale-110 transition"></span>
+                            <span class="w-6 h-6 rounded-full bg-red-600 border-2 border-white shadow-md cursor-pointer hover:scale-110 transition"></span>
+                        </div>
+                    </div>
+
+                    <button class="w-full text-center text-xs text-text-gray font-semibold mt-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition">
+                        Save Filters
+                    </button>
+
+                </div>
+            </aside>
+
+             <!-- Backdrop for Mobile Filters -->
+            <div id="mobile-filter-backdrop" class="hidden fixed inset-0 bg-black bg-opacity-50 z-30 md:hidden"></div>
+
+
+            <!-- Product Grid -->
+            <section class="flex-1">
+                <h2 class="text-xl font-bold text-primary-blue mb-6 border-b pb-2">All Products in Women's Collection</h2>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 lg:gap-6">
+
+                    <!-- Product Card 1: Floral Maxi Dress -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/ff7f36/ffffff?text=Floral+Dress"
+                                 alt="Floral Maxi Dress"
+                                 class="w-full h-40 object-cover">
+                            <span class="absolute top-2 right-2 bg-accent-orange text-white text-xs font-semibold px-2 py-0.5 rounded-full">New In</span>
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Elegant Floral Maxi Dress</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 8,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★★ <span class="text-xs text-gray-400 ml-1">(58)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Product Card 2: High-Waist Skinny Jeans -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/151c38/ffffff?text=Blue+Jeans"
+                                 alt="High-Waist Skinny Jeans"
+                                 class="w-full h-40 object-cover">
+                            <span class="absolute top-2 right-2 bg-red-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full">30% Off</span>
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">High-Waist Comfort Fit Skinny Jeans</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 5,499</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★☆ <span class="text-xs text-gray-400 ml-1">(120)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Product Card 3: Cashmere Cropped Cardigan -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/ff7f36/ffffff?text=Cropped+Sweater"
+                                 alt="Cashmere Cropped Cardigan"
+                                 class="w-full h-40 object-cover">
+                            <span class="absolute top-2 right-2 bg-primary-blue text-white text-xs font-semibold px-2 py-0.5 rounded-full">Premium</span>
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Soft Cashmere Cropped Cardigan</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 12,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★★ <span class="text-xs text-gray-400 ml-1">(95)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Product Card 4: Minimalist Leather Tote -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/151c38/ffffff?text=Tote+Bag"
+                                 alt="Minimalist Leather Tote"
+                                 class="w-full h-40 object-cover">
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Minimalist Genuine Leather Tote</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 7,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★☆ <span class="text-xs text-gray-400 ml-1">(42)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                     <!-- Product Card 5: Slip Silk Scarf -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md hidden xl:block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/ff7f36/ffffff?text=Silk+Scarf"
+                                 alt="Slip Silk Scarf"
+                                 class="w-full h-40 object-cover">
+                            <span class="absolute top-2 right-2 bg-accent-orange text-white text-xs font-semibold px-2 py-0.5 rounded-full">Bestseller</span>
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Luxury Printed Silk Scarf</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 2,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★★ <span class="text-xs text-gray-400 ml-1">(188)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Product Card 6: Linen Blend Trousers -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/151c38/ffffff?text=Linen+Pants"
+                                 alt="Linen Blend Trousers"
+                                 class="w-full h-40 object-cover">
+                            <span class="absolute top-2 right-2 bg-red-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full">Sale</span>
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Wide-Leg Linen Blend Trousers</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 4,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★☆ <span class="text-xs text-gray-400 ml-1">(60)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Product Card 7: Puffy Sleeve Blouse -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/ff7f36/ffffff?text=Puffy+Blouse"
+                                 alt="Puffy Sleeve Blouse"
+                                 class="w-full h-40 object-cover">
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Classic Puffy Sleeve Cotton Blouse</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 3,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★☆☆ <span class="text-xs text-gray-400 ml-1">(10)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Product Card 8: Quilted Crossbody Bag -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/151c38/ffffff?text=Crossbody+Bag"
+                                 alt="Quilted Crossbody Bag"
+                                 class="w-full h-40 object-cover">
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Quilted Chain Strap Crossbody Bag</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 2,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★☆ <span class="text-xs text-gray-400 ml-1">(21)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Product Card 9: Block Heel Sandals -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/ff7f36/ffffff?text=Sandals"
+                                 alt="Block Heel Sandals"
+                                 class="w-full h-40 object-cover">
+                            <span class="absolute top-2 right-2 bg-accent-orange text-white text-xs font-semibold px-2 py-0.5 rounded-full">2X Off</span>
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Suede Block Heel Sandals</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 3,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★★ <span class="text-xs text-gray-400 ml-1">(55)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Product Card 10: Tailored Blazer -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/151c38/ffffff?text=Blazer"
+                                 alt="Tailored Blazer"
+                                 class="w-full h-40 object-cover">
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Oversized Tailored Wool Blazer</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 9,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★☆ <span class="text-xs text-gray-400 ml-1">(8)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Product Card 11: Pleated Midi Skirt -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/ff7f36/ffffff?text=Midi+Skirt"
+                                 alt="Pleated Midi Skirt"
+                                 class="w-full h-40 object-cover">
+                            <span class="absolute top-2 right-2 bg-red-600 text-white text-xs font-semibold px-2 py-0.5 rounded-full">Clearance</span>
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Elegant Pleated Satin Midi Skirt</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 3,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★★ <span class="text-xs text-gray-400 ml-1">(19)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Product Card 12: Dainty Gold Necklace -->
+                    <a href="index.html" class="product-card bg-white rounded-lg overflow-hidden shadow-md block">
+                        <div class="relative">
+                            <!-- Image Place: Placeholder image for a women's product -->
+                            <img src="https://placehold.co/400x400/151c38/ffffff?text=Gold+Necklace"
+                                 alt="Dainty Gold Necklace"
+                                 class="w-full h-40 object-cover">
+                        </div>
+                        <div class="p-3">
+                            <h4 class="text-sm font-semibold text-primary-blue line-clamp-2">Dainty Layered Gold Chain Necklace</h4>
+                            <p class="text-base font-bold text-primary-blue mt-1">₹ 1,999</p>
+                            <div class="flex items-center text-accent-orange text-xs mt-1">
+                                ★★★★☆ <span class="text-xs text-gray-400 ml-1">(101)</span>
+                            </div>
+                        </div>
+                    </a>
+
+                </div>
+
+                <!-- Pagination -->
+                <div class="flex justify-center mt-8">
+                    <nav class="flex items-center space-x-2 text-primary-blue">
+                        <a href="#" class="p-2 border border-gray-300 rounded-full text-sm font-semibold hover:bg-gray-100 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        </a>
+                        <a href="#" class="w-8 h-8 flex items-center justify-center rounded-full bg-accent-orange text-white text-sm font-semibold">1</a>
+                        <a href="#" class="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-gray-300 text-sm font-semibold hover:bg-gray-100 transition">2</a>
+                        <a href="#" class="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-gray-300 text-sm font-semibold hover:bg-gray-100 transition">3</a>
+                        <a href="#" class="w-8 h-8 flex items-center justify-center rounded-full bg-white border border-gray-300 text-sm font-semibold hover:bg-gray-100 transition">4</a>
+                        <span class="text-lg font-light text-gray-500">...</span>
+                        <a href="#" class="p-2 border border-gray-300 rounded-full text-sm font-semibold hover:bg-gray-100 transition">
+                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </a>
+                    </nav>
+                </div>
+
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Simple Footer (since the image didn't show a full one) -->
+    <footer class="bg-light-bg text-text-gray py-6 mt-12 border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-500">
+            &copy; 2024 Clickcart. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // JavaScript for filter section toggling
+        document.querySelectorAll('[data-toggle]').forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.getAttribute('data-toggle');
+                const targetElement = document.getElementById(targetId);
+                const arrowElement = document.querySelector(`[data-arrow="${targetId}"]`);
+
+                if (targetElement.style.maxHeight) {
+                    // Collapse the section
+                    targetElement.style.maxHeight = null;
+                    arrowElement.classList.add('rotate-180');
+                } else {
+                    // Expand the section
+                    targetElement.style.maxHeight = targetElement.scrollHeight + "px";
+                    arrowElement.classList.remove('rotate-180');
+                }
+            });
+        });
+
+        // Mobile Filter Functionality
+        const mobileFilterToggle = document.getElementById('mobile-filter-toggle');
+        const sidebarFilters = document.getElementById('sidebar-filters');
+        const closeMobileFilters = document.getElementById('close-mobile-filters');
+        const mobileFilterBackdrop = document.getElementById('mobile-filter-backdrop');
+
+        function openMobileFilters() {
+            sidebarFilters.style.transform = 'translateX(0)';
+            sidebarFilters.classList.add('fixed', 'inset-y-0', 'left-0', 'z-40', 'w-3/4');
+            sidebarFilters.classList.remove('md:sticky');
+            mobileFilterBackdrop.classList.remove('hidden');
+        }
+
+        function closeMobileFilters() {
+            sidebarFilters.style.transform = 'translateX(-100%)';
+            // Wait for transition before hiding
+            setTimeout(() => {
+                sidebarFilters.classList.remove('fixed', 'inset-y-0', 'left-0', 'z-40', 'w-3/4');
+                sidebarFilters.classList.add('md:sticky');
+                mobileFilterBackdrop.classList.add('hidden');
+            }, 300);
+        }
+
+        mobileFilterToggle.addEventListener('click', openMobileFilters);
+        closeMobileFilters.addEventListener('click', closeMobileFilters);
+        mobileFilterBackdrop.addEventListener('click', closeMobileFilters);
+
+        // Initialize sidebar on desktop
+        if (window.innerWidth >= 768) {
+             sidebarFilters.style.transform = 'none'; // Ensure sidebar is visible on desktop
+             // Initialize all filter sections to open on desktop, matching the screenshot
+             document.querySelectorAll('.filter-section').forEach(section => {
+                section.style.maxHeight = section.scrollHeight + "px";
+             });
+        } else {
+            // Initialize mobile sidebar hidden and close all sections to save space
+            sidebarFilters.style.transform = 'translateX(-100%)';
+            document.querySelectorAll('.filter-section').forEach(section => {
+                section.style.maxHeight = null;
+                const arrowId = section.id;
+                document.querySelector(`[data-arrow="${arrowId}"]`).classList.add('rotate-180');
+            });
+        }
+
+        // Handle responsive resize (resetting mobile view when going to desktop)
+        window.addEventListener('resize', () => {
+             if (window.innerWidth >= 768) {
+                // Desktop view: ensure sidebar is visible and positioned normally
+                sidebarFilters.style.transform = 'none';
+                sidebarFilters.classList.remove('fixed', 'inset-y-0', 'left-0', 'z-40', 'w-3/4');
+                sidebarFilters.classList.add('md:sticky');
+                mobileFilterBackdrop.classList.add('hidden');
+                 document.querySelectorAll('.filter-section').forEach(section => {
+                    section.style.maxHeight = section.scrollHeight + "px";
+                });
+            } else {
+                // Mobile view: hide sidebar initially
+                 sidebarFilters.style.transform = 'translateX(-100%)';
+            }
+        });
+    </script>
+</body>
+</html>
